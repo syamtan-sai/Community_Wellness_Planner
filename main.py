@@ -1,11 +1,14 @@
-from data.sample_data import sessions, participants, registrations, feedback
-from modules.sessions import publish_session, display_sessions
-from modules.registrations import register_participant, mark_attendance, submit_feedback
-from modules.reports import display_session_report
+
+from data.sample_data import participants
+
+from modules.sessions import SessionManager
+from modules.registrations import RegistrationManager
+from modules.cancellations import CancellationManager
+from modules.reports import ReportManager
+from modules.rewards import RewardManager
 
 
 def display_menu():
-    """Display the main menu."""
     print("\n=== Community Wellness Session Planner ===")
     print("1. Publish a wellness session")
     print("2. View sessions")
@@ -13,32 +16,69 @@ def display_menu():
     print("4. Mark attendance")
     print("5. Submit participant feedback")
     print("6. View session report")
+    print("7. Cancel a session")
+    print("8. Check participant rewards")
+    print("9. View participant achievements")
     print("0. Exit")
 
 
 def main():
-    """Run the menu-driven application."""
+    # Create manager objects
+    session_manager = SessionManager()
+
+    registration_manager = RegistrationManager(
+        session_manager, participants
+    )
+
+    cancellation_manager = CancellationManager(
+        session_manager, registration_manager
+    )
+
+    report_manager = ReportManager(
+        session_manager, registration_manager
+    )
+
+    reward_manager = RewardManager(
+        session_manager, participants
+    )
+
     while True:
         display_menu()
         choice = input("Enter your choice: ").strip()
 
         if choice == "1":
-            publish_session(sessions)
+            session_manager.publish_session()
+
         elif choice == "2":
-            display_sessions(sessions)
+            session_manager.display_sessions()
+
         elif choice == "3":
-            register_participant(sessions, participants, registrations)
+            registration_manager.register_participant()
+
         elif choice == "4":
-            mark_attendance(sessions, registrations)
+            registration_manager.mark_attendance()
+
         elif choice == "5":
-            submit_feedback(sessions, registrations, feedback)
+            registration_manager.submit_feedback()
+
         elif choice == "6":
-            display_session_report(sessions, registrations, feedback)
+            report_manager.display_session_report()
+
+        elif choice == "7":
+            cancellation_manager.cancel_session()
+
+        elif choice == "8":
+            reward_manager.check_rewards()
+
+        elif choice == "9":
+            reward_manager.display_achievements()
+
         elif choice == "0":
-            print("Exiting the planner.")
+            print("Thank you for using the Community Wellness Session Planner.")
             break
+
         else:
-            print("Invalid choice. Please select an option from the menu.")
+            print("Invalid choice. Please try again.")
 
 
 if __name__ == "__main__":

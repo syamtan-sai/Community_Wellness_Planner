@@ -1,45 +1,53 @@
-def display_session_report(sessions, registrations, feedback):
-    """Print registration, attendance and feedback statistics."""
-    try:
-        session_id = int(input("Enter session ID for report: "))
-    except ValueError:
-        print("Session ID must be a whole number.")
-        return
 
-    if session_id not in sessions:
-        print("Session not found.")
-        return
+class ReportManager:
+    def __init__(self, session_manager, registration_manager):
+        self.session_manager = session_manager
+        self.registration_manager = registration_manager
 
-    details = sessions[session_id]
-    registered_ids = registrations.get(session_id, [])
-    attended_ids = details.get("attended", [])
-    feedback_entries = feedback.get(session_id, [])
+    def display_session_report(self):
+        try:
+            session_id = int(input("Enter session ID: "))
+        except ValueError:
+            print("Session ID must be a number.")
+            return
 
-    registered_count = len(registered_ids)
-    attended_count = len(attended_ids)
+        sessions = self.session_manager.sessions
 
-    if registered_count > 0:
-        attendance_percentage = attended_count / registered_count * 100
-    else:
-        attendance_percentage = 0
+        if session_id not in sessions:
+            print("Session not found.")
+            return
 
-    if feedback_entries:
-        average_rating = sum(item["rating"] for item in feedback_entries) / len(feedback_entries)
-    else:
-        average_rating = 0
+        session = sessions[session_id]
 
-    print("\n--- Session Report ---")
-    print(f"Session: {details['title']}")
-    print(f"Venue capacity: {details['capacity']}")
-    print(f"Registered: {registered_count}")
-    print(f"Attended: {attended_count}")
-    print(f"Attendance percentage: {attendance_percentage:.1f}%")
-    print(f"Feedback received: {len(feedback_entries)}")
+        registered = self.registration_manager.registrations.get(session_id, [])
+        feedback = self.registration_manager.feedback.get(session_id, [])
 
-    if feedback_entries:
-        print(f"Average feedback rating: {average_rating:.1f}/5")
-        print("Comments:")
-        for item in feedback_entries:
-            print(f"- {item['comment']}")
-    else:
-        print("No feedback has been submitted yet.")
+        total_registered = len(registered)
+        total_attended = len(session.attended)
+
+        percentage = (
+            total_attended / total_registered * 100
+            if total_registered else 0
+        )
+
+        average_rating = (
+            sum(item["rating"] for item in feedback) / len(feedback)
+            if feedback else 0
+        )
+
+        print("\n--- Session Report ---")
+        print(f"Session: {session.title}")
+        print(f"Venue: {session.venue}")
+        print(f"Capacity: {session.capacity}")
+        print(f"Registered: {total_registered}")
+        print(f"Attended: {total_attended}")
+        print(f"Attendance: {percentage:.1f}%")
+        print(f"Feedback received: {len(feedback)}")
+        print(f"Average rating: {average_rating:.1f}/5")
+
+        if feedback:
+            print("\nComments:")
+            for item in feedback:
+                print(f"- {item['comment']}")
+        else:
+            print("No feedback submitted.")

@@ -1,97 +1,100 @@
-def register_participant(sessions, participants, registrations):
-    """Register a known participant if the session has available capacity."""
-    try:
-        session_id = int(input("Enter session ID: "))
-        participant_id = int(input("Enter participant ID: "))
-    except ValueError:
-        print("IDs must be whole numbers.")
-        return
 
-    if session_id not in sessions:
-        print("Session not found.")
-        return
+class RegistrationManager:
+    def __init__(self, session_manager, participants):
+        self.session_manager = session_manager
+        self.participants = participants
+        self.registrations = {}
+        self.feedback = {}
 
-    if participant_id not in participants:
-        print("Participant not found in sample participant records.")
-        return
+    def register_participant(self):
+        try:
+            session_id = int(input("Enter session ID: "))
+            participant_id = int(input("Enter participant ID: "))
+        except ValueError:
+            print("IDs must be numbers.")
+            return
 
-    registered_ids = registrations.setdefault(session_id, [])
+        sessions = self.session_manager.sessions
 
-    if participant_id in registered_ids:
-        print("This participant is already registered for the session.")
-        return
+        if session_id not in sessions:
+            print("Session not found.")
+            return
 
-    capacity = sessions[session_id]["capacity"]
-    if len(registered_ids) >= capacity:
-        print("Registration is full. Venue capacity has been reached.")
-        return
+        if participant_id not in self.participants:
+            print("Participant not found.")
+            return
 
-    registered_ids.append(participant_id)
-    print(f"{participants[participant_id]} registered successfully.")
+        registered = self.registrations.setdefault(session_id, [])
+        session = sessions[session_id]
 
+        if participant_id in registered:
+            print("Participant already registered.")
+        elif len(registered) >= session.capacity:
+            print("Session capacity reached.")
+        else:
+            registered.append(participant_id)
+            print(f"{self.participants[participant_id]} registered successfully.")
 
-def mark_attendance(sessions, registrations):
-    """Record attendance for a registered participant."""
-    try:
-        session_id = int(input("Enter session ID: "))
-        participant_id = int(input("Enter participant ID: "))
-    except ValueError:
-        print("IDs must be whole numbers.")
-        return
+    def mark_attendance(self):
+        try:
+            session_id = int(input("Enter session ID: "))
+            participant_id = int(input("Enter participant ID: "))
+        except ValueError:
+            print("IDs must be numbers.")
+            return
 
-    if session_id not in sessions:
-        print("Session not found.")
-        return
+        sessions = self.session_manager.sessions
 
-    if participant_id not in registrations.get(session_id, []):
-        print("Participant is not registered for this session.")
-        return
+        if session_id not in sessions:
+            print("Session not found.")
+            return
 
-    sessions[session_id].setdefault("attended", [])
-    attended_ids = sessions[session_id]["attended"]
+        if participant_id not in self.registrations.get(session_id, []):
+            print("Participant is not registered.")
+            return
 
-    if participant_id in attended_ids:
-        print("Attendance has already been recorded.")
-        return
+        session = sessions[session_id]
 
-    attended_ids.append(participant_id)
-    print("Attendance marked.")
+        if participant_id in session.attended:
+            print("Attendance already marked.")
+            return
 
+        session.attended.append(participant_id)
+        print("Attendance marked successfully.")
 
-def submit_feedback(sessions, registrations, feedback):
-    """Store a rating and a comment from a registered participant."""
-    try:
-        session_id = int(input("Enter session ID: "))
-        participant_id = int(input("Enter participant ID: "))
-        rating = int(input("Rating (1-5): "))
-    except ValueError:
-        print("Session ID, participant ID and rating must be whole numbers.")
-        return
+    def submit_feedback(self):
+        try:
+            session_id = int(input("Enter session ID: "))
+            participant_id = int(input("Enter participant ID: "))
+            rating = int(input("Rating (1-5): "))
+        except ValueError:
+            print("IDs and rating must be numbers.")
+            return
 
-    if session_id not in sessions:
-        print("Session not found.")
-        return
+        if session_id not in self.session_manager.sessions:
+            print("Session not found.")
+            return
 
-    if participant_id not in registrations.get(session_id, []):
-        print("Only registered participants can submit feedback.")
-        return
+        if participant_id not in self.registrations.get(session_id, []):
+            print("Only registered participants can give feedback.")
+            return
 
-    if rating < 1 or rating > 5:
-        print("Rating must be between 1 and 5.")
-        return
+        if rating < 1 or rating > 5:
+            print("Rating must be between 1 and 5.")
+            return
 
-    entries = feedback.setdefault(session_id, [])
-    if any(entry["participant_id"] == participant_id for entry in entries):
-        print("Feedback has already been submitted by this participant.")
-        return
+        entries = self.feedback.setdefault(session_id, [])
 
-    comment = input("Comment (enter None if you have no comment): ").strip()
-    if not comment:
-        comment = "None"
+        if any(item["participant_id"] == participant_id for item in entries):
+            print("Feedback already submitted.")
+            return
 
-    entries.append({
-        "participant_id": participant_id,
-        "rating": rating,
-        "comment": comment
-    })
-    print("Feedback submitted.")
+        comment = input("Enter comment: ").strip() or "None"
+
+        entries.append({
+            "participant_id": participant_id,
+            "rating": rating,
+            "comment": comment
+        })
+
+        print("Feedback submitted successfully.")
